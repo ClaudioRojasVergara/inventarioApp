@@ -1,17 +1,13 @@
-// src/components/movimientos/MovimientoForm.js
+// src/components/movimientos/EgresoForm.js
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Form, Button, Alert } from 'react-bootstrap';
 import { movimientoService, productoService } from '../../services/api';
 import { toast } from 'react-toastify';
 
-const MovimientoForm = () => {
-  const location = useLocation();
-  const tipoInicial = location.state?.tipoInicial || 'INGRESO';
-  
+const EgresoForm = () => {
   const [formData, setFormData] = useState({
     producto: '',
-    tipo: tipoInicial,
     cantidad: '',
     motivo: '',
     observaciones: ''
@@ -54,21 +50,24 @@ const MovimientoForm = () => {
       return;
     }
 
-    if (formData.tipo === 'EGRESO' && productoSeleccionado) {
-      if (parseInt(formData.cantidad) > productoSeleccionado.stock_actual) {
-        toast.error(`Stock insuficiente. Disponible: ${productoSeleccionado.stock_actual}`);
-        return;
-      }
+    if (productoSeleccionado && parseInt(formData.cantidad) > productoSeleccionado.stock_actual) {
+      toast.error(`Stock insuficiente. Disponible: ${productoSeleccionado.stock_actual}`);
+      return;
     }
 
     setLoading(true);
 
     try {
-      await movimientoService.create(formData);
-      toast.success(`${formData.tipo === 'INGRESO' ? 'Ingreso' : 'Egreso'} registrado exitosamente`);
-      navigate('/movimientos');
+      const dataToSend = {
+        ...formData,
+        tipo: 'EGRESO'
+      };
+      
+      await movimientoService.create(dataToSend);
+      toast.success('Egreso registrado exitosamente');
+      navigate('/dashboard');
     } catch (error) {
-      const errorMsg = error.response?.data?.cantidad?.[0] || 'Error al registrar movimiento';
+      const errorMsg = error.response?.data?.cantidad?.[0] || 'Error al registrar egreso';
       toast.error(errorMsg);
     }
 
@@ -78,8 +77,6 @@ const MovimientoForm = () => {
   const handleCancel = () => {
     navigate('/dashboard');
   };
-
-  const isIngreso = formData.tipo === 'INGRESO';
 
   return (
     <div className="container position-relative">
@@ -94,25 +91,9 @@ const MovimientoForm = () => {
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <div className="register-container">
-            <h2 className="mb-4 text-center">
-              Registrar {isIngreso ? 'Ingreso' : 'Egreso'} de Producto
-            </h2>
+            <h2 className="mb-4 text-center">Registrar Egreso de Productos</h2>
 
             <Form onSubmit={handleSubmit}>
-              {/* Tipo de movimiento */}
-              <Form.Group className="mb-3">
-                <Form.Label>Tipo de Movimiento</Form.Label>
-                <Form.Select
-                  name="tipo"
-                  value={formData.tipo}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="INGRESO">Ingreso (Añadir stock)</option>
-                  <option value="EGRESO">Egreso (Retirar stock)</option>
-                </Form.Select>
-              </Form.Group>
-
               {/* Selección de producto */}
               <Form.Group className="mb-3">
                 <Form.Label>Producto (SKU)</Form.Label>
@@ -133,13 +114,11 @@ const MovimientoForm = () => {
 
               {/* Información del producto seleccionado */}
               {productoSeleccionado && (
-                <Alert variant="info" className="mb-3">
-                  <strong>Producto seleccionado:</strong> {productoSeleccionado.nombre}<br/>
-                  <strong>Stock actual:</strong> {productoSeleccionado.stock_actual} unidades<br/>
-                  <strong>Stock mínimo:</strong> {productoSeleccionado.stock_minimo} unidades
+                <Alert variant={productoSeleccionado.stock_bajo ? 'warning' : 'info'} className="mb-3">
+                  <strong>Stock actual:</strong> {productoSeleccionado.stock_actual} unidades
                   {productoSeleccionado.stock_bajo && (
                     <div className="mt-2">
-                      <span className="badge bg-warning">⚠️ Stock bajo</span>
+                      <span className="badge bg-warning text-dark">⚠️ Stock bajo</span>
                     </div>
                   )}
                 </Alert>
@@ -147,7 +126,7 @@ const MovimientoForm = () => {
 
               {/* Cantidad */}
               <Form.Group className="mb-3">
-                <Form.Label>Cantidad a {isIngreso ? 'Ingresar' : 'Egresar'}</Form.Label>
+                <Form.Label>Cantidad a Egresar</Form.Label>
                 <Form.Control
                   type="number"
                   name="cantidad"
@@ -159,6 +138,14 @@ const MovimientoForm = () => {
                 />
               </Form.Group>
 
+              {/* Validación de stock */}
+              {productoSeleccionado && formData.cantidad && 
+               parseInt(formData.cantidad) > productoSeleccionado.stock_actual && (
+                <Alert variant="danger">
+                  <strong>Error:</strong> La cantidad ingresada ({formData.cantidad}) supera el stock disponible ({productoSeleccionado.stock_actual})
+                </Alert>
+              )}
+
               {/* Motivo */}
               <Form.Group className="mb-3">
                 <Form.Label>Motivo (opcional)</Form.Label>
@@ -167,7 +154,7 @@ const MovimientoForm = () => {
                   name="motivo"
                   value={formData.motivo}
                   onChange={handleChange}
-                  placeholder={isIngreso ? "Ej: Compra a proveedor" : "Ej: Venta al cliente"}
+                  placeholder="Ej: Venta al cliente"
                 />
               </Form.Group>
 
@@ -184,14 +171,6 @@ const MovimientoForm = () => {
                 />
               </Form.Group>
 
-              {/* Validación para egresos */}
-              {formData.tipo === 'EGRESO' && productoSeleccionado && formData.cantidad && 
-               parseInt(formData.cantidad) > productoSeleccionado.stock_actual && (
-                <Alert variant="danger">
-                  <strong>Error:</strong> La cantidad ingresada ({formData.cantidad}) supera el stock disponible ({productoSeleccionado.stock_actual})
-                </Alert>
-              )}
-
               {/* Botones */}
               <div className="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
                 <Button 
@@ -205,10 +184,10 @@ const MovimientoForm = () => {
                 </Button>
                 <Button 
                   type="submit" 
-                  variant={isIngreso ? 'primary' : 'danger'}
+                  variant="danger"
                   disabled={loading || !formData.producto || !formData.cantidad}
                 >
-                  {loading ? 'Registrando...' : `Registrar ${isIngreso ? 'Ingreso' : 'Egreso'}`}
+                  {loading ? 'Registrando...' : 'Registrar Egreso'}
                 </Button>
               </div>
             </Form>
@@ -219,4 +198,4 @@ const MovimientoForm = () => {
   );
 };
 
-export default MovimientoForm;
+export default EgresoForm;

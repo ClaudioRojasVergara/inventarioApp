@@ -61,9 +61,9 @@ const Navbar = () => {
               Categorías
             </Nav.Link>
             
-            <Nav.Link as={Link} to="/movimientos" className={isActive('/movimientos')}>
+            <Nav.Link as={Link} to="/movimientos/ingreso" className={isActive('/movimientos/ingreso')}>
               <i className="bi bi-arrow-left-right me-1"></i>
-              Movimientos
+               Movimientos
             </Nav.Link>
             
             <Nav.Link as={Link} to="/alertas" className={isActive('/alertas')}>

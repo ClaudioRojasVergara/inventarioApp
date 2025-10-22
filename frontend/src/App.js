@@ -9,15 +9,14 @@ import './style.css';
 
 // Componentes
 import Login from './components/auth/Login';
-import Register from './components/auth/Register';
 import Dashboard from './components/Dashboard';
 import Navbar from './components/layout/Navbar';
 import Productos from './components/productos/Productos';
 import ProductoForm from './components/productos/ProductoForm';
 import Inventario from './components/productos/Inventario';
 import Categorias from './components/categorias/Categorias';
-import Movimientos from './components/movimientos/Movimientos';
-import MovimientoForm from './components/movimientos/MovimientoForm';
+import IngresoForm from './components/movimientos/IngresoForm';
+import EgresoForm from './components/movimientos/EgresoForm';
 import Alertas from './components/alertas/Alertas';
 import Usuarios from './components/usuarios/Usuarios';
 
@@ -79,9 +78,8 @@ function AppRoutes() {
   return (
     <Router>
       <Routes>
-        {/* Rutas públicas */}
+        {/* Ruta pública - Solo Login */}
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
 
         {/* Dashboard */}
         <Route
@@ -95,7 +93,7 @@ function AppRoutes() {
           }
         />
 
-        {/* Inventario (vista completa) */}
+        {/* FUNCIONALIDAD 4: Visualizar productos (Inventario) */}
         <Route
           path="/inventario"
           element={
@@ -107,7 +105,7 @@ function AppRoutes() {
           }
         />
 
-        {/* Productos (catálogo) */}
+        {/* FUNCIONALIDAD 1: Registrar producto / Lista de productos */}
         <Route
           path="/productos"
           element={
@@ -119,7 +117,7 @@ function AppRoutes() {
           }
         />
 
-        {/* Agregar producto (solo admin) */}
+        {/* Crear producto (solo admin) */}
         <Route
           path="/productos/nuevo"
           element={
@@ -143,43 +141,31 @@ function AppRoutes() {
           }
         />
 
-        {/* Categorías */}
+        {/* FUNCIONALIDAD 2: Registrar ingreso */}
         <Route
-          path="/categorias"
+          path="/movimientos/ingreso"
           element={
             <PrivateRoute>
               <MainLayout>
-                <Categorias />
+                <IngresoForm />
               </MainLayout>
             </PrivateRoute>
           }
         />
 
-        {/* Movimientos (lista) */}
+        {/* FUNCIONALIDAD 3: Registrar egreso */}
         <Route
-          path="/movimientos"
+          path="/movimientos/egreso"
           element={
             <PrivateRoute>
               <MainLayout>
-                <Movimientos />
+                <EgresoForm />
               </MainLayout>
             </PrivateRoute>
           }
         />
 
-        {/* Registrar movimiento (ingreso/egreso) */}
-        <Route
-          path="/movimientos/nuevo"
-          element={
-            <PrivateRoute>
-              <MainLayout>
-                <MovimientoForm />
-              </MainLayout>
-            </PrivateRoute>
-          }
-        />
-
-        {/* Alertas */}
+        {/* FUNCIONALIDAD 6: Alertas */}
         <Route
           path="/alertas"
           element={
@@ -191,7 +177,19 @@ function AppRoutes() {
           }
         />
 
-        {/* Usuarios (solo admin) */}
+        {/* Gestionar categorías (solo admin) */}
+        <Route
+          path="/categorias"
+          element={
+            <AdminRoute>
+              <MainLayout>
+                <Categorias />
+              </MainLayout>
+            </AdminRoute>
+          }
+        />
+
+        {/* Gestionar usuarios (solo admin) */}
         <Route
           path="/usuarios"
           element={
@@ -204,8 +202,8 @@ function AppRoutes() {
         />
 
         {/* Redirección por defecto */}
-        <Route path="/" element={<Navigate to="/dashboard" />} />
-        <Route path="*" element={<Navigate to="/dashboard" />} />
+        <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="*" element={<Navigate to="/login" />} />
       </Routes>
     </Router>
   );

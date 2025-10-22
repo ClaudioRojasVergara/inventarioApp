@@ -90,14 +90,14 @@ const Login = () => {
                   )}
                 </Button>
 
-                <div className="text-center">
+                {/* <div className="text-center">
                   <small className="text-muted">
                     ¿No tienes cuenta?{' '}
                     <Link to="/register" className="text-decoration-none">
                       Regístrate aquí
                     </Link>
                   </small>
-                </div>
+                </div> */}
               </Form>
             </Card.Body>
           </Card>

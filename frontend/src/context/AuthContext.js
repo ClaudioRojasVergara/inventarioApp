@@ -61,7 +61,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async (userData) => {
+  /* const register = async (userData) => {
     try {
       const response = await authService.register(userData);
       const { access, refresh, user: newUser } = response.data;
@@ -79,7 +79,7 @@ export const AuthProvider = ({ children }) => {
         error: error.response?.data || 'Error al registrar usuario',
       };
     }
-  };
+  }; */
 
   const logout = () => {
     authService.logout();
@@ -93,7 +93,6 @@ export const AuthProvider = ({ children }) => {
   const value = {
     user,
     login,
-    register,
     logout,
     isAdmin,
     loading,
